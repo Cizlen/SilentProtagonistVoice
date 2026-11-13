@@ -5,6 +5,8 @@
 #include "BridgeConfig.h"
 #include "WavFile.h"
 
+#include <SimpleIni.h>
+
 namespace VoiceProfile
 {
 	namespace
@@ -358,6 +360,71 @@ namespace VoiceProfile
 		return FromName(a_voice);
 	}
 
+	namespace
+	{
+		// Your own typed lines arrive under SkyrimNet's playerVoiceId. They get the
+		// pack you picked in SilentProtagonistVoice, so they sound like your dialogue
+		// choices. Both files are read through the game's Data folder (MO2's virtual
+		// one in game) and re-read every few seconds, so a change in SPV's menu shows up.
+		struct PlayerVoice
+		{
+			std::string voice;  // CleanHint form, empty = unknown
+			std::string packMale, packFemale;
+		};
+
+		std::string ReadPlayerVoiceId()
+		{
+			std::ifstream in(std::filesystem::path("Data") / "SKSE" / "Plugins" / "SkyrimNet" / "config" / "SkyrimNet.yaml");
+			std::string   line;
+			while (std::getline(in, line)) {
+				const auto at = line.find("playerVoiceId:");
+				if (at == std::string::npos) {
+					continue;
+				}
+				auto v = line.substr(at + 14);
+				std::erase_if(v, [](char ch) { return ch == '"' || ch == '\'' || std::isspace(static_cast<unsigned char>(ch)); });
+				return v;
+			}
+			return {};
+		}
+
+		PlayerVoice ReadPlayer()
+		{
+			const auto  bridge = BridgeConfig::Get();
+			PlayerVoice p;
+			p.voice = CleanHint(bridge.playerVoice.empty() ? ReadPlayerVoiceId() : bridge.playerVoice);
+			p.packMale = bridge.playerPackMale;
+			p.packFemale = bridge.playerPackFemale;
+			if (p.packMale.empty() || p.packFemale.empty()) {
+				CSimpleIniA ini;
+				ini.SetUnicode();
+				if (ini.LoadFile((std::filesystem::path("Data") / "SKSE" / "Plugins" / "SilentProtagonistVoice.ini").string().c_str()) >= 0) {
+					if (p.packMale.empty()) {
+						p.packMale = ini.GetValue("Voice", "sPackMale", "");
+					}
+					if (p.packFemale.empty()) {
+						p.packFemale = ini.GetValue("Voice", "sPackFemale", "");
+					}
+				}
+			}
+			return p;
+		}
+
+		PlayerVoice CurrentPlayer()
+		{
+			static std::mutex                            lock;
+			static PlayerVoice                           cached;
+			static std::chrono::steady_clock::time_point at{};
+			std::lock_guard                              guard(lock);
+			const auto                                   now = std::chrono::steady_clock::now();
+			if (at.time_since_epoch().count() == 0 || now - at > std::chrono::seconds(5)) {
+				cached = ReadPlayer();
+				at = now;
+			}
+			return cached;
+		}
+	}
+
 	Voice Build(const Profile& a_p, const Settings::Config& a_base)
 	{
 		const auto bridge = BridgeConfig::Get();
@@ -369,6 +436,23 @@ namespace VoiceProfile
 		c.playback = Settings::Playback::kProcessed;
 		c.maxLineSeconds = bridge.maxLineSeconds;
 		c.emotionSource = Settings::EmotionSource::kTagsAndReply;
+
+		// the player: your SPV pack, with no NPC-style pitch matching or variation
+		if (const auto player = CurrentPlayer(); !player.voice.empty() && a_p.hint == player.voice) {
+			const char sex = a_p.sex != '?' ? a_p.sex : (a_p.hint.starts_with("female") ? 'f' : 'm');
+			const auto& name = sex == 'f' ? player.packFemale : player.packMale;
+			v.pack = name.empty() ? nullptr : VoicePacks::Find(name);
+			if (v.pack) {
+				if (v.pack->modeOverride >= 0 && v.pack->modeOverride != static_cast<int>(c.mode)) {
+					auto copy = std::make_shared<VoicePacks::Pack>(*v.pack);
+					copy->modeOverride = -1;
+					v.pack = std::move(copy);
+				}
+				v.summary = std::format("player pack '{}' (your SPV voice)", v.pack->name);
+				return v;
+			}
+			// your pack is missing: fall through and pick one like for an NPC
+		}
 
 		// 1. follow the NPC's own pitch, relative to a typical voice of that sex
 		float pitch = 1.0f, throat = 0.0f, breath = 0.0f, bright = 0.0f, expr = 0.0f, speed = 1.0f;

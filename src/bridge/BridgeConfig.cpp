@@ -87,6 +87,10 @@ namespace BridgeConfig
 		c.packsFemale = ReadS(ini, "NPC", "sPacksFemale", d.packsFemale, missing);
 		c.sampleRate = ReadI(ini, "NPC", "iSampleRate", d.sampleRate, 16000, 48000, missing);
 
+		c.playerVoice = ReadS(ini, "Player", "sVoice", d.playerVoice, missing);
+		c.playerPackMale = ReadS(ini, "Player", "sPackMale", d.playerPackMale, missing);
+		c.playerPackFemale = ReadS(ini, "Player", "sPackFemale", d.playerPackFemale, missing);
+
 		if (missing) {
 			std::error_code ec;
 			std::filesystem::create_directories(path.parent_path(), ec);

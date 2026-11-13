@@ -26,6 +26,11 @@ namespace BridgeConfig
 		std::string packsMale;              // comma list of pack folders for male voices (empty = every male pack)
 		std::string packsFemale;            // same for female voices
 		int         sampleRate = 44100;
+
+		// [Player] - your own typed lines, which SkyrimNet voices with its playerVoiceId
+		std::string playerVoice;            // empty = SkyrimNet.yaml's playerVoiceId
+		std::string playerPackMale;         // empty = SilentProtagonistVoice.ini's [Voice] sPackMale
+		std::string playerPackFemale;       // empty = SilentProtagonistVoice.ini's [Voice] sPackFemale
 	};
 
 	[[nodiscard]] Config Get();
