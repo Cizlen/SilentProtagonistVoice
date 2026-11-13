@@ -209,14 +209,29 @@ namespace VoiceProfile
 			return SexFromName(a_pack.name);  // '?' = fits either
 		}
 
+		// SPV's DefaultMale / DefaultFemale (and packs made with synth_voicepack.py) are
+		// synthesised hums: fine as a fallback, but their phrases sound like babble
+		bool Synthesised(const VoicePacks::Pack& a_pack)
+		{
+			return Lower(a_pack.description).find("synthes") != std::string::npos || Lower(a_pack.name).starts_with("default");
+		}
+
 		std::shared_ptr<const VoicePacks::Pack> PickPack(char a_sex, std::uint32_t a_seed)
 		{
-			const auto all = VoicePacks::All();
+			auto all = VoicePacks::All();
 			if (all.empty()) {
 				return nullptr;
 			}
 			const auto cfg = BridgeConfig::Get();
 			const auto allow = SplitList(a_sex == 'f' ? cfg.packsFemale : cfg.packsMale);
+
+			if (cfg.realVoicesOnly && allow.empty()) {
+				std::vector<std::shared_ptr<const VoicePacks::Pack>> real;
+				std::ranges::copy_if(all, std::back_inserter(real), [](const auto& a_p) { return !Synthesised(*a_p); });
+				if (!real.empty()) {
+					all = std::move(real);
+				}
+			}
 
 			std::vector<std::shared_ptr<const VoicePacks::Pack>> pool;
 			for (const auto& p : all) {
@@ -397,6 +412,12 @@ namespace VoiceProfile
 		c.speed = std::clamp(c.speed * speed, 0.4f, 2.5f);
 
 		v.pack = PickPack(a_p.sex, a_p.seed);
+		// the INI's [Voice] iMode decides for every NPC; a pack's own "Mode=" (voice.ini) is for the player mod
+		if (v.pack && v.pack->modeOverride >= 0 && v.pack->modeOverride != static_cast<int>(c.mode)) {
+			auto copy = std::make_shared<VoicePacks::Pack>(*v.pack);
+			copy->modeOverride = -1;
+			v.pack = std::move(copy);
+		}
 		v.summary = std::format("{} pack '{}' pitch {:.2f} throat {:+.2f} breath {:.2f} bright {:+.2f} expr {:.2f} speed {:.2f}{}",
 			a_p.sex == 'f' ? "female" : "male", v.pack ? v.pack->name : "none", c.pitch, c.throat, c.breath, c.brightness,
 			c.expression, c.speed, nudged.empty() ? "" : " (" + nudged + ")");

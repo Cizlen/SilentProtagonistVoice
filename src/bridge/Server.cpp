@@ -97,7 +97,10 @@ namespace Server
 
 			if (a_req.is_multipart_form_data()) {
 				for (const auto& [name, part] : a_req.files) {
-					fields += std::format("{}{}({}B{})", fields.empty() ? "" : ", ", name, part.content.size(),
+					// short text fields are logged with their value (SkyrimNet sends ref_text and title)
+					const bool text = part.filename.empty() && part.content.size() <= 80;
+					fields += std::format("{}{}({}{})", fields.empty() ? "" : ", ", name,
+						text ? "'" + part.content + "'" : std::format("{}B", part.content.size()),
 						part.filename.empty() ? "" : ", file " + part.filename);
 					if (name == "ref_audio" || name == "audio" || name == "file" || name == "speaker_wav" ||
 						(!part.filename.empty() && audio.empty())) {
@@ -105,8 +108,10 @@ namespace Server
 						if (hint.empty() && !part.filename.empty()) {
 							hint = part.filename;
 						}
-					} else if (name == "name" || name == "voice" || name == "voice_name" || name == "speaker" || name == "voice_id") {
-						hint = part.content;  // a name field beats the file name
+					} else if ((name == "name" || name == "title" || name == "voice" || name == "voice_name" || name == "speaker" ||
+								   name == "voice_id") &&
+							   !part.content.empty()) {
+						hint = part.content;  // a name field (SkyrimNet: "title") beats the hashed file name
 					}
 				}
 			} else {
@@ -128,7 +133,7 @@ namespace Server
 						audio = ReadFile(body[key].get<std::string>());
 					}
 				}
-				for (const char* key : { "name", "voice", "voice_name", "speaker", "voice_id" }) {
+				for (const char* key : { "name", "title", "voice", "voice_name", "speaker", "voice_id" }) {
 					if (body.contains(key) && body[key].is_string() && hint.empty()) {
 						hint = body[key].get<std::string>();
 					}

@@ -22,6 +22,7 @@ namespace BridgeConfig
 		float       variety = 1.0f;         // scale of the per-voice random variation
 		bool        guessMood = true;       // keyword mood guess when SkyrimNet sends no emotion tag
 		bool        useAudioTags = true;    // read [emotion-...] / [sfx-...] tags if SkyrimNet sends them
+		bool        realVoicesOnly = true;  // skip synthesised packs (SPV's DefaultMale/DefaultFemale): their murmurs sound like babble
 		std::string packsMale;              // comma list of pack folders for male voices (empty = every male pack)
 		std::string packsFemale;            // same for female voices
 		int         sampleRate = 44100;

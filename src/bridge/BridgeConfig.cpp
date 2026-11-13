@@ -82,6 +82,7 @@ namespace BridgeConfig
 		c.variety = ReadF(ini, "NPC", "fVariety", d.variety, 0.0f, 3.0f, missing);
 		c.guessMood = ReadB(ini, "NPC", "bGuessMood", d.guessMood, missing);
 		c.useAudioTags = ReadB(ini, "NPC", "bUseAudioTags", d.useAudioTags, missing);
+		c.realVoicesOnly = ReadB(ini, "NPC", "bRealVoicesOnly", d.realVoicesOnly, missing);
 		c.packsMale = ReadS(ini, "NPC", "sPacksMale", d.packsMale, missing);
 		c.packsFemale = ReadS(ini, "NPC", "sPacksFemale", d.packsFemale, missing);
 		c.sampleRate = ReadI(ini, "NPC", "iSampleRate", d.sampleRate, 16000, 48000, missing);
