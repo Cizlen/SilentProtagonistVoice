@@ -74,6 +74,69 @@ namespace Synth
 			return out;
 		}
 
+		// Plain-word tags a model writes on its own: [angry], [sighs], [laughs softly],
+		// [whispers]. A tag counts when any of its words starts with one of these stems.
+		struct WordTag
+		{
+			const char* stem;
+			Type        type;      // kTotal = no mood, only a delivery change
+			float       strength;
+			int         style;     // 0 none, 1 whisper, 2 shout
+		};
+		constexpr std::array kWordTags{
+			WordTag{ "furious", Type::kAnger, 0.85f, 0 }, WordTag{ "rage", Type::kAnger, 0.85f, 0 },
+			WordTag{ "angr", Type::kAnger, 0.75f, 0 }, WordTag{ "anger", Type::kAnger, 0.75f, 0 },
+			WordTag{ "growl", Type::kAnger, 0.7f, 0 }, WordTag{ "snarl", Type::kAnger, 0.7f, 0 },
+			WordTag{ "hostil", Type::kAnger, 0.65f, 0 }, WordTag{ "threat", Type::kAnger, 0.6f, 0 },
+			WordTag{ "annoy", Type::kAnger, 0.5f, 0 }, WordTag{ "irritat", Type::kAnger, 0.5f, 0 },
+			WordTag{ "stern", Type::kAnger, 0.45f, 0 }, WordTag{ "bitter", Type::kAnger, 0.45f, 0 },
+
+			WordTag{ "laugh", Type::kHappy, 0.7f, 0 }, WordTag{ "chuckl", Type::kHappy, 0.6f, 0 },
+			WordTag{ "giggl", Type::kHappy, 0.6f, 0 }, WordTag{ "excit", Type::kHappy, 0.65f, 0 },
+			WordTag{ "happ", Type::kHappy, 0.6f, 0 }, WordTag{ "joy", Type::kHappy, 0.7f, 0 },
+			WordTag{ "delight", Type::kHappy, 0.65f, 0 }, WordTag{ "cheer", Type::kHappy, 0.55f, 0 },
+			WordTag{ "amuse", Type::kHappy, 0.55f, 0 }, WordTag{ "pleas", Type::kHappy, 0.5f, 0 },
+			WordTag{ "playful", Type::kHappy, 0.5f, 0 }, WordTag{ "teas", Type::kHappy, 0.5f, 0 },
+			WordTag{ "flirt", Type::kHappy, 0.5f, 0 }, WordTag{ "smil", Type::kHappy, 0.45f, 0 },
+			WordTag{ "warm", Type::kHappy, 0.45f, 0 }, WordTag{ "relie", Type::kHappy, 0.5f, 0 },
+
+			WordTag{ "sob", Type::kSad, 0.9f, 0 }, WordTag{ "cry", Type::kSad, 0.85f, 0 },
+			WordTag{ "weep", Type::kSad, 0.85f, 0 }, WordTag{ "grie", Type::kSad, 0.8f, 0 },
+			WordTag{ "sorrow", Type::kSad, 0.7f, 0 }, WordTag{ "sad", Type::kSad, 0.65f, 0 },
+			WordTag{ "melanchol", Type::kSad, 0.6f, 0 }, WordTag{ "regret", Type::kSad, 0.55f, 0 },
+			WordTag{ "wistful", Type::kSad, 0.5f, 0 }, WordTag{ "sigh", Type::kSad, 0.5f, 0 },
+			WordTag{ "weary", Type::kSad, 0.45f, 0 }, WordTag{ "tired", Type::kSad, 0.45f, 0 },
+
+			WordTag{ "terrif", Type::kFear, 0.9f, 0 }, WordTag{ "panic", Type::kFear, 0.85f, 0 },
+			WordTag{ "scream", Type::kFear, 0.9f, 0 }, WordTag{ "afraid", Type::kFear, 0.7f, 0 },
+			WordTag{ "scared", Type::kFear, 0.7f, 0 }, WordTag{ "fear", Type::kFear, 0.7f, 0 },
+			WordTag{ "frighten", Type::kFear, 0.7f, 0 }, WordTag{ "nervous", Type::kFear, 0.5f, 0 },
+			WordTag{ "anxious", Type::kFear, 0.5f, 0 }, WordTag{ "worried", Type::kFear, 0.45f, 0 },
+
+			WordTag{ "gasp", Type::kSurprise, 0.7f, 0 }, WordTag{ "shock", Type::kSurprise, 0.75f, 0 },
+			WordTag{ "astonish", Type::kSurprise, 0.7f, 0 }, WordTag{ "surpris", Type::kSurprise, 0.65f, 0 },
+			WordTag{ "amaze", Type::kSurprise, 0.65f, 0 }, WordTag{ "awe", Type::kSurprise, 0.55f, 0 },
+
+			WordTag{ "disgust", Type::kDisgust, 0.75f, 0 }, WordTag{ "revuls", Type::kDisgust, 0.75f, 0 },
+			WordTag{ "contempt", Type::kDisgust, 0.65f, 0 }, WordTag{ "sneer", Type::kDisgust, 0.6f, 0 },
+			WordTag{ "scoff", Type::kDisgust, 0.55f, 0 }, WordTag{ "sarcas", Type::kDisgust, 0.5f, 0 },
+			WordTag{ "mock", Type::kDisgust, 0.5f, 0 }, WordTag{ "dismiss", Type::kDisgust, 0.45f, 0 },
+
+			WordTag{ "confus", Type::kPuzzled, 0.6f, 0 }, WordTag{ "puzzl", Type::kPuzzled, 0.6f, 0 },
+			WordTag{ "skeptic", Type::kPuzzled, 0.5f, 0 }, WordTag{ "suspicious", Type::kPuzzled, 0.5f, 0 },
+			WordTag{ "curious", Type::kPuzzled, 0.5f, 0 }, WordTag{ "uncertain", Type::kPuzzled, 0.5f, 0 },
+			WordTag{ "thoughtful", Type::kPuzzled, 0.45f, 0 }, WordTag{ "hmm", Type::kPuzzled, 0.45f, 0 },
+
+			WordTag{ "whisper", Type::kTotal, 0.0f, 1 }, WordTag{ "hush", Type::kTotal, 0.0f, 1 },
+			WordTag{ "soft", Type::kTotal, 0.0f, 1 }, WordTag{ "quiet", Type::kTotal, 0.0f, 1 },
+			WordTag{ "shout", Type::kTotal, 0.0f, 2 }, WordTag{ "yell", Type::kTotal, 0.0f, 2 },
+			WordTag{ "loud", Type::kTotal, 0.0f, 2 },
+		};
+
+		// Any other [bracketed text] is removed so it never reaches the planner; the
+		// ones that name a mood or a delivery are applied like SkyrimNet's own tags.
+		void TakeBareTags(std::string& a_text, bool a_apply, Tags& a_tags);
+
 		// Finds tags in any of the shapes a TTS front end uses ([emotion-anger],
 		// <emotion-anger>, <|emotion-anger|>, (sfx-sigh), {style-whispering}) or
 		// bare, removes them from the text, and turns them into voice changes.
@@ -138,7 +201,50 @@ namespace Synth
 			}
 			out += a_text.substr(std::min(last, a_text.size()));
 			a_text = std::move(out);
+			TakeBareTags(a_text, a_apply, tags);
 			return tags;
+		}
+
+		void TakeBareTags(std::string& a_text, bool a_apply, Tags& a_tags)
+		{
+			static const std::regex kBare(R"(\[\s*([^\[\]]{1,40}?)\s*\])");
+			static const std::regex kWord(R"([a-z']+)");
+			std::string out;
+			std::size_t last = 0;
+			for (auto it = std::sregex_iterator(a_text.begin(), a_text.end(), kBare); it != std::sregex_iterator(); ++it) {
+				const auto& m = *it;
+				out += a_text.substr(last, static_cast<std::size_t>(m.position()) - last);
+				last = static_cast<std::size_t>(m.position() + m.length());
+
+				const auto inner = Lower(m[1].str());
+				a_tags.names += (a_tags.names.empty() ? "" : " ") + ("[" + inner + "]");
+				if (!a_apply) {
+					continue;
+				}
+				for (auto w = std::sregex_iterator(inner.begin(), inner.end(), kWord); w != std::sregex_iterator(); ++w) {
+					const auto word = w->str();
+					for (const auto& t : kWordTags) {
+						if (!word.starts_with(t.stem)) {
+							continue;
+						}
+						if (t.type != Type::kTotal && !a_tags.mood) {
+							a_tags.mood = Emotion::Mood{ t.type, t.strength, "tag" };
+						} else if (t.style == 1) {
+							a_tags.breath += 0.6f;
+							a_tags.volume *= 0.6f;
+						} else if (t.style == 2) {
+							a_tags.expression += 0.4f;
+							a_tags.volume *= 1.1f;
+						}
+						break;
+					}
+				}
+			}
+			if (last == 0) {
+				return;
+			}
+			out += a_text.substr(std::min(last, a_text.size()));
+			a_text = std::move(out);
 		}
 
 		struct Cue
@@ -202,6 +308,38 @@ namespace Synth
 			const bool loud = t.find('!') != std::string::npos;
 			const float strength = std::min(0.8f, 0.35f + 0.15f * static_cast<float>(*best) + (loud ? 0.1f : 0.0f));
 			return Emotion::Mood{ type, strength, "guess" };
+		}
+
+		// The last sentence each voice spoke: a request for the same voice within
+		// kReplyGap seconds is the next sentence of the same reply.
+		constexpr auto kReplyGap = std::chrono::seconds(6);
+		struct Recent
+		{
+			std::chrono::steady_clock::time_point at;
+			std::optional<Emotion::Mood>          mood;
+		};
+		std::mutex                              g_recentLock;
+		std::unordered_map<std::string, Recent> g_recent;
+
+		// true when this sentence continues a reply; fills in the reply's mood when the
+		// sentence has none of its own (slightly weaker, so it fades over a long reply)
+		bool Continue(const std::string& a_voice, std::optional<Emotion::Mood>& a_mood, std::optional<Emotion::Mood>& a_prev)
+		{
+			const auto      now = std::chrono::steady_clock::now();
+			std::lock_guard lock(g_recentLock);
+			auto&           r = g_recent[a_voice];
+			const bool      continuing = r.at.time_since_epoch().count() != 0 && now - r.at < kReplyGap;
+			a_prev = continuing ? r.mood : std::nullopt;
+			if (continuing && !a_mood && r.mood) {
+				a_mood = Emotion::Mood{ r.mood->type, r.mood->strength * 0.85f, "carried" };
+			}
+			r.at = now;
+			if (a_mood) {
+				r.mood = a_mood;
+			} else if (!continuing) {
+				r.mood.reset();
+			}
+			return continuing;
 		}
 
 		std::vector<float> Silence(float a_seconds, std::uint32_t a_rate)
@@ -272,6 +410,17 @@ namespace Synth
 		if (!mood && bridge.guessMood) {
 			mood = GuessMood(text);
 		}
+
+		// SkyrimNet asks for one sentence at a time. Only the first sentence of a reply
+		// opens with an emotional lead-in; the rest keep its mood in their tone (a tag
+		// usually sits on the first sentence only) without another lead-in. A new tag
+		// with a different mood mid-reply ("[laughs]") still gets its own.
+		std::optional<Emotion::Mood> prev;
+		const bool                   continuing = Continue(a_request.voice, mood, prev);
+		const bool                   freshTag = tags.mood && (!prev || prev->type != tags.mood->type);
+		if (continuing && !freshTag) {
+			cfg.reactions = Settings::Reactions::kOff;
+		}
 		// only a sound tag ("[sfx-laughter]") and no words: voice it as one short reaction
 		if (line.Silent() && mood) {
 			line = Text::Analyze("Hm.");
@@ -306,7 +455,8 @@ namespace Synth
 		res.bytes = raw ? EncodePcm(samples) : EncodeWav(samples, rate);
 		res.summary = std::format("{} | {} | {}{}", voice.summary, res.summary,
 			mood ? std::format("{} {:.0f}% ({})", Emotion::Name(mood->type), mood->strength * 100.0f, mood->source) : "neutral"s,
-			tags.names.empty() ? "" : " | tags: " + tags.names);
+			tags.names.empty() ? "" : " | tags: " + tags.names) +
+		              (continuing ? " | same reply" : "");
 		return res;
 	}
 }
