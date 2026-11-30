@@ -69,6 +69,26 @@ jobs:
           name: SilentProtagonistVoice
           path: build/mod
 
+      # The optional SkyrimNet integration (SkyrimNet/): its own small SKSE plugin, built against the same CommonLib.
+      - name: Build SPV for SkyrimNet (optional)
+        shell: pwsh
+        working-directory: SkyrimNet
+        run: |
+          Remove-Item Env:GITHUB_ACTIONS -ErrorAction SilentlyContinue
+          xmake f -P . -m releasedbg -y
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          xmake -P . -y SPVSkyrimNet
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force ../build/skyrimnet/SKSE/Plugins | Out-Null
+          Copy-Item build/windows/x64/releasedbg/SPVSkyrimNet.dll ../build/skyrimnet/SKSE/Plugins/
+          Copy-Item dist/SKSE/Plugins/SPVSkyrimNet.ini ../build/skyrimnet/SKSE/Plugins/
+
+      - name: Upload SkyrimNet folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: SilentProtagonistVoice-SkyrimNet
+          path: build/skyrimnet
+
       - name: Attach to release
         if: env.RELEASE_TAG != ''
         shell: pwsh
@@ -90,5 +110,9 @@ jobs:
           $tools = "release/SilentProtagonistVoice-VoicePackTools-$tag.zip"
           Compress-Archive -Path release/tools/* -DestinationPath $tools -Force
 
-          gh release upload $tag $mod $tools --clobber --repo $env:GITHUB_REPOSITORY
+          # optional: SPV for SkyrimNet (needs the main mod for its voice packs)
+          $skyrimnet = "release/SilentProtagonistVoice-SkyrimNet-$tag.zip"
+          Compress-Archive -Path build/skyrimnet/* -DestinationPath $skyrimnet -Force
+
+          gh release upload $tag $mod $tools $skyrimnet --clobber --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
