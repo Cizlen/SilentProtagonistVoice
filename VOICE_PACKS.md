@@ -157,7 +157,7 @@ Optional, in the pack folder. Every key is optional.
 [Pack]
 Description=Gravelly old soldier   ; shown in the menu
 Sex=male              ; any / male / female; used to pick a pack when the chosen one is missing
-Mode=babble           ; force a mode for this pack: auto / babble / phrase (default: the user's choice)
+Mode=babble           ; force a mode for this pack: auto / babble / phrase / vocalize (default: the user's choice)
 BasePitch=1.0         ; multiplies the user's Pitch slider
 PitchVariation=0.05   ; overrides the user's pitch variation for this pack
 Speed=1.0             ; babble pace (0.4-2.5)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Settings.h"
 #include "WavFile.h"
 
 // Voice packs live in
@@ -92,9 +93,28 @@ namespace VoicePacks
 	[[nodiscard]] std::vector<std::string> Names();
 	[[nodiscard]] std::shared_ptr<const Pack> Find(const std::string& a_name);
 
-	// The pack for the player's sex according to the settings, falling back
-	// to any usable pack.
+	// The pack for the player: by race and sex when race voices are on (the race's
+	// pack, shaped by the race), else the pack picked for the sex; falling back to
+	// any usable pack.
 	[[nodiscard]] std::shared_ptr<const Pack> ForPlayer();
+
+	// The player's race as the menu lists it (kOther for modded races).
+	[[nodiscard]] Settings::Race PlayerRace();
+	[[nodiscard]] bool           PlayerFemale();
+
+	// The menu's "Preview as": speak as another race / sex until cleared.
+	// a_race < 0 = the player's race; a_sex: -1 = the player's, 0 = male, 1 = female.
+	void SetPreviewAs(int a_race, int a_sex);
+
+	// Which pack the player (or the preview) gets and why, for the menu.
+	struct Choice
+	{
+		Settings::Race race = Settings::Race::kOther;
+		bool           female = false;
+		bool           fromRace = false;  // the race's own pack, not the default
+		std::string    pack;              // the pack actually used ("" = none found)
+	};
+	[[nodiscard]] Choice CurrentChoice();
 
 	// Random clip from a category, avoiding the clip played last time from
 	// that pack + category. nullptr if the category is empty.

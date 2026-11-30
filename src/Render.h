@@ -13,7 +13,21 @@ namespace Render
 	Buffer Shaped(const std::shared_ptr<Wav::Info>& a_wav, const Dsp::Character& a_character);
 
 	// shaped + repitched (glide, tremble); still at the clip's own sample rate
-	Buffer Clip(const Planner::PlannedClip& a_clip, const Dsp::Character& a_character);
+	// a_room: small-room ambience (0..1) added to this clip, tail included
+	// pitch legato: the pitch this clip should follow, in Hz, one value per `hop`
+	// seconds of the clip's output (built by Mix from the whole phrase)
+	struct Contour
+	{
+		std::vector<float> hz;
+		float              hop = 0.0025f;
+		float              keep = 0.4f;  // share of the syllable's own pitch movement kept
+	};
+
+	Buffer Clip(const Planner::PlannedClip& a_clip, const Dsp::Character& a_character, float a_room = 0.0f,
+		const Contour* a_contour = nullptr);
+
+	// a breath from a plan, at a_sampleRate
+	Buffer BreathIn(const Planner::Breath& a_breath, std::uint32_t a_sampleRate, std::uint32_t a_seed);
 
 	// the whole line mixed to mono at a_sampleRate, clip volumes applied (preview and tests)
 	std::vector<float> Mix(const Planner::Plan& a_plan, std::uint32_t a_sampleRate);

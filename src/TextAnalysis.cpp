@@ -97,6 +97,34 @@ namespace Text
 			       (c >= 0x400 && c <= 0x4FF) || c == U'\'' || c == 0x2019;
 		}
 
+		// short words that are normally said unstressed in English
+		bool IsFunctionWord(const std::u32string& a_word)
+		{
+			static const std::unordered_set<std::string> kWords{
+				"a", "an", "the", "of", "to", "in", "on", "at", "for", "from", "by", "with", "as", "into", "onto", "upon",
+				"and", "or", "but", "nor", "so", "if", "than", "then", "that", "this", "these", "those",
+				"i", "me", "my", "you", "your", "he", "him", "his", "she", "her", "it", "its", "we", "us", "our",
+				"they", "them", "their", "am", "is", "are", "was", "were", "be", "been", "being",
+				"do", "does", "did", "have", "has", "had", "will", "would", "shall", "should", "can", "could",
+				"may", "might", "must", "just", "there", "some", "any", "all", "about",
+				"i'm", "i'll", "i've", "i'd", "you're", "you'll", "it's", "that's", "there's", "we're", "they're",
+				"what's", "let's", "he's", "she's" };
+			if (a_word.size() > 8) {
+				return false;
+			}
+			std::string s;
+			for (auto c : a_word) {
+				if (c == 0x2019) {
+					c = U'\'';
+				}
+				if (c > 0x7F) {
+					return false;
+				}
+				s.push_back(static_cast<char>(std::tolower(static_cast<int>(c))));
+			}
+			return kWords.contains(s);
+		}
+
 		int WordSyllables(const std::u32string& a_word)
 		{
 			std::u32string w;
@@ -219,6 +247,7 @@ namespace Text
                 seg.syllables += s;
                 line.syllables += s;
                 ++line.words;
+                seg.words.push_back({ s, s > 1 || !IsFunctionWord(word) });
                 word.clear();
             }
             if (!digits.empty()) {
@@ -226,6 +255,7 @@ namespace Text
                 seg.syllables += s;
                 line.syllables += s;
                 ++line.words;
+                seg.words.push_back({ s, true });
                 digits.clear();
             }
 		};
@@ -244,6 +274,7 @@ namespace Text
 				seg.syllables += 1;
 				line.syllables += 1;
 				++line.words;
+				seg.words.push_back({ 1, true });
 			} else if (c >= U'0' && c <= U'9') {
 				if (!word.empty()) {
 					flushWord();
@@ -257,7 +288,21 @@ namespace Text
 			} else if (c == U',' || c == U';' || c == U':' || c == 0x2014 || c == 0x2013 || c == 0x3001 || c == 0xFF0C) {
 				flushSegment(false);
 			} else if (c == U'.' || c == U'!' || c == U'?' || c == 0x2026 || c == 0x3002 || c == 0xFF01 || c == 0xFF1F) {
+				// a run of end marks ("?!", "...") belongs to the sentence it closes
+				const bool fresh = seg.syllables > 0 || !word.empty() || !digits.empty();
 				flushSegment(true);
+				if (!line.segments.empty() && (fresh || line.segments.back().hardStop)) {
+					auto& s = line.segments.back();
+					if (c == U'?' || c == 0xFF1F) {
+						s.question = true;
+					} else if (c == U'!' || c == 0xFF01) {
+						s.exclaim = true;
+					} else if (c == 0x2026) {
+						s.trailing = true;
+					} else if (!fresh) {
+						s.trailing = true;  // a second "." in a row
+					}
+				}
 			} else {
 				flushWord();
 			}

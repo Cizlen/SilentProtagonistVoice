@@ -36,6 +36,33 @@ namespace Settings
 		}
 	}
 
+	// Each race leans on one of the bundled speakers (deeper ones for Orcs and Dark
+	// Elves, lighter ones for Wood and High Elves) and shapes it a little: Orcs get a
+	// bigger throat, Khajiit and Argonians more breath, Altmer a brighter, more
+	// measured voice. Nords, Imperials and male Khajiit keep the default packs
+	// (empty = the [Voice] pack for that sex).
+	std::array<RaceVoice, kRaceCount> DefaultRaces()
+	{
+		constexpr auto M054715 = "SuddenDiceMale_AS054715", M016231 = "SuddenDiceMale_AS016231",
+		               M062125 = "SuddenDiceMale_AS062125";
+		constexpr auto F015537 = "SuddenDiceFemale_AS015537",
+		               F069238 = "SuddenDiceFemale_AS069238", F076583 = "SuddenDiceFemale_AS076583";
+		std::array<RaceVoice, kRaceCount> r{};
+		//                                            male      female    pitch  throat breath bright expr   speed
+		r[static_cast<int>(Race::kArgonian)] = { M016231, F069238, 1.00f, 0.10f, 0.30f, 0.10f, -0.05f, 1.00f };
+		r[static_cast<int>(Race::kBreton)] = { M016231, F015537, 1.02f, -0.05f, 0.05f, 0.05f, 0.10f, 1.02f };
+		r[static_cast<int>(Race::kDarkElf)] = { M054715, F069238, 0.97f, 0.00f, 0.20f, -0.10f, -0.10f, 0.98f };
+		r[static_cast<int>(Race::kHighElf)] = { M016231, F015537, 1.03f, -0.15f, 0.05f, 0.15f, 0.10f, 0.95f };
+		r[static_cast<int>(Race::kImperial)] = { "", "", 1.00f, 0.00f, 0.00f, 0.05f, 0.00f, 1.00f };
+		r[static_cast<int>(Race::kKhajiit)] = { "", F076583, 1.00f, 0.05f, 0.25f, -0.05f, 0.10f, 0.94f };
+		r[static_cast<int>(Race::kNord)] = { "", "", 0.98f, 0.15f, 0.00f, 0.00f, -0.05f, 1.00f };
+		r[static_cast<int>(Race::kOrc)] = { M054715, F076583, 0.94f, 0.40f, 0.05f, -0.20f, 0.00f, 0.97f };
+		r[static_cast<int>(Race::kRedguard)] = { M062125, F069238, 0.99f, 0.05f, 0.05f, 0.00f, 0.10f, 1.00f };
+		r[static_cast<int>(Race::kWoodElf)] = { M062125, F015537, 1.05f, -0.20f, 0.05f, 0.10f, 0.15f, 1.06f };
+		r[static_cast<int>(Race::kOther)] = {};  // modded races: the default packs, unshaped
+		return r;
+	}
+
 	Config& Get() { return g_config; }
 	std::mutex& Lock() { return g_lock; }
 
@@ -73,7 +100,21 @@ namespace Settings
 
 		c.packMale = ini.GetValue("Voice", "sPackMale", d.packMale.c_str());
 		c.packFemale = ini.GetValue("Voice", "sPackFemale", d.packFemale.c_str());
-		c.mode = static_cast<Mode>(ReadI(ini, "Voice", "iMode", static_cast<int>(d.mode), 0, 2));
+		c.raceVoices = ReadB(ini, "Voice", "bRaceVoices", d.raceVoices);
+		for (int i = 0; i < kRaceCount; ++i) {
+			const auto  sec = std::format("Race.{}", kRaceKeys[i]);
+			const auto& rd = d.races[i];
+			auto&       r = c.races[i];
+			r.packMale = ini.GetValue(sec.c_str(), "sPackMale", rd.packMale.c_str());
+			r.packFemale = ini.GetValue(sec.c_str(), "sPackFemale", rd.packFemale.c_str());
+			r.pitch = ReadF(ini, sec.c_str(), "fPitch", rd.pitch, 0.7f, 1.4f);
+			r.throat = ReadF(ini, sec.c_str(), "fThroat", rd.throat, -1.0f, 1.0f);
+			r.breath = ReadF(ini, sec.c_str(), "fBreath", rd.breath, 0.0f, 1.0f);
+			r.brightness = ReadF(ini, sec.c_str(), "fBrightness", rd.brightness, -1.0f, 1.0f);
+			r.expression = ReadF(ini, sec.c_str(), "fExpression", rd.expression, -1.0f, 1.0f);
+			r.speed = ReadF(ini, sec.c_str(), "fSpeed", rd.speed, 0.6f, 1.5f);
+		}
+		c.mode = static_cast<Mode>(ReadI(ini, "Voice", "iMode", static_cast<int>(d.mode), 0, 3));
 		c.volume = ReadF(ini, "Voice", "fVolume", d.volume, 0.0f, 1.0f);
 		c.followVoiceSlider = ReadB(ini, "Voice", "bFollowVoiceSlider", d.followVoiceSlider);
 		c.pitch = ReadF(ini, "Voice", "fPitch", d.pitch, 0.5f, 2.0f);
@@ -98,10 +139,17 @@ namespace Settings
 		c.commaPause = ReadF(ini, "Babble", "fCommaPause", d.commaPause, 0.0f, 0.8f);
 		c.overlap = ReadF(ini, "Babble", "fOverlap", d.overlap, 0.0f, 0.6f);
 		c.blend = ReadF(ini, "Babble", "fBlend", d.blend, 0.0f, 1.0f);
+		c.hum = ReadF(ini, "Babble", "fHum", d.hum, 0.0f, 1.0f);
+		c.blur = ReadF(ini, "Character", "fBlur", d.blur, 0.0f, 1.0f);
+		c.breaths = ReadF(ini, "Character", "fBreaths", d.breaths, 0.0f, 1.0f);
+		c.room = ReadF(ini, "Character", "fRoom", d.room, 0.0f, 1.0f);
 
 		c.shortMaxSyllables = ReadI(ini, "Phrase", "iShortMaxSyllables", d.shortMaxSyllables, 1, 40);
 		c.mediumMaxSyllables = ReadI(ini, "Phrase", "iMediumMaxSyllables", d.mediumMaxSyllables, 2, 80);
 		c.chainLongLines = ReadB(ini, "Phrase", "bChainLongLines", d.chainLongLines);
+		c.maxVocalizations = ReadI(ini, "Vocalize", "iMaxVocalizations", d.maxVocalizations, 1, 6);
+		c.vocalPause = ReadF(ini, "Vocalize", "fPause", d.vocalPause, 0.1f, 1.5f);
+		c.toneLeadIns = ReadB(ini, "Vocalize", "bToneLeadIns", d.toneLeadIns);
 
 		c.lipSync = ReadB(ini, "LipSync", "bEnabled", d.lipSync);
 		c.lipGain = ReadF(ini, "LipSync", "fGain", d.lipGain, 0.0f, 3.0f);
@@ -137,7 +185,7 @@ namespace Settings
 
 		ini.SetValue("Voice", "sPackMale", c.packMale.c_str(), "; folder names under Data\\Sound\\FX\\SilentProtagonistVoice\\voices");
 		ini.SetValue("Voice", "sPackFemale", c.packFemale.c_str());
-		ini.SetLongValue("Voice", "iMode", static_cast<long>(c.mode), "; 0 = auto, 1 = babble, 2 = phrase");
+		ini.SetLongValue("Voice", "iMode", static_cast<long>(c.mode), "; 0 = auto, 1 = babble, 2 = phrase, 3 = vocalize");
 		SetF(ini, "Voice", "fVolume", c.volume);
 		ini.SetBoolValue("Voice", "bFollowVoiceSlider", c.followVoiceSlider);
 		SetF(ini, "Voice", "fPitch", c.pitch);
@@ -162,10 +210,17 @@ namespace Settings
 		SetF(ini, "Babble", "fCommaPause", c.commaPause);
 		SetF(ini, "Babble", "fOverlap", c.overlap);
 		SetF(ini, "Babble", "fBlend", c.blend);
+		SetF(ini, "Babble", "fHum", c.hum);
+		SetF(ini, "Character", "fBlur", c.blur);
+		SetF(ini, "Character", "fBreaths", c.breaths);
+		SetF(ini, "Character", "fRoom", c.room);
 
 		ini.SetLongValue("Phrase", "iShortMaxSyllables", c.shortMaxSyllables);
 		ini.SetLongValue("Phrase", "iMediumMaxSyllables", c.mediumMaxSyllables);
 		ini.SetBoolValue("Phrase", "bChainLongLines", c.chainLongLines);
+		ini.SetLongValue("Vocalize", "iMaxVocalizations", c.maxVocalizations);
+		SetF(ini, "Vocalize", "fPause", c.vocalPause);
+		ini.SetBoolValue("Vocalize", "bToneLeadIns", c.toneLeadIns);
 
 		ini.SetBoolValue("LipSync", "bEnabled", c.lipSync);
 		SetF(ini, "LipSync", "fGain", c.lipGain);
@@ -176,6 +231,23 @@ namespace Settings
 
 		ini.SetLongValue("Advanced", "iPlayback", static_cast<long>(c.playback), "; 0 = processed (full voice shaping), 1 = game sound engine, 2 = AudioUtil");
 		ini.SetBoolValue("Advanced", "bDebugLog", c.debugLog);
+
+		ini.SetBoolValue("Voice", "bRaceVoices", c.raceVoices, "; the player's race picks the pack ([Race.*] below) and shapes the voice");
+		for (int i = 0; i < kRaceCount; ++i) {
+			const auto  sec = std::format("Race.{}", kRaceKeys[i]);
+			const auto& r = c.races[i];
+			ini.SetValue(sec.c_str(), "sPackMale", r.packMale.c_str(),
+				i == 0 ? "; per-race voices (bRaceVoices). Empty pack = the [Voice] pack for that sex.\n"
+				         "; Pitch and Speed multiply; Throat, Breath, Brightness and Expression add to the Voice character sliders." :
+				         nullptr);
+			ini.SetValue(sec.c_str(), "sPackFemale", r.packFemale.c_str());
+			SetF(ini, sec.c_str(), "fPitch", r.pitch);
+			SetF(ini, sec.c_str(), "fThroat", r.throat);
+			SetF(ini, sec.c_str(), "fBreath", r.breath);
+			SetF(ini, sec.c_str(), "fBrightness", r.brightness);
+			SetF(ini, sec.c_str(), "fExpression", r.expression);
+			SetF(ini, sec.c_str(), "fSpeed", r.speed);
+		}
 
 		const auto path = IniPath();
 		std::error_code ec;

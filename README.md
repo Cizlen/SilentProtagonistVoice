@@ -35,18 +35,30 @@ After building (section 8) you get a ready-to-install folder: `build\mod\`
 with xmake (`xmake install -o build\mod`), or `build/release/mod/` with CMake:
 
 ```
-SKSE/Plugins/SilentProtagonistVoice.dll  (+ .pdb)
+SKSE/Plugins/SilentProtagonistVoice.dll
 SKSE/Plugins/SilentProtagonistVoice.ini
 Sound/FX/SilentProtagonistVoice/voices/SuddenDiceFemale_AS000834/...   (default female voice)
 Sound/FX/SilentProtagonistVoice/voices/SuddenDiceFemale_AS015537/...
+Sound/FX/SilentProtagonistVoice/voices/SuddenDiceFemale_AS069238/...
+Sound/FX/SilentProtagonistVoice/voices/SuddenDiceFemale_AS076583/...
+Sound/FX/SilentProtagonistVoice/voices/SuddenDiceMale_AS016231/...
 Sound/FX/SilentProtagonistVoice/voices/SuddenDiceMale_AS049690/...     (default male voice)
 Sound/FX/SilentProtagonistVoice/voices/SuddenDiceMale_AS054715/...
+Sound/FX/SilentProtagonistVoice/voices/SuddenDiceMale_AS062125/...
 ```
 
-The four bundled voices are real people: wordless recordings by
+The eight bundled voices are real people: wordless recordings by
 [SuddenDice](https://freesound.org/people/SuddenDice/) on Freesound, released CC0 (public domain). Each pack carries the
 original licence file. They were built with `tools/make_voicepack.py --preset suddendice` and neutralized (see *Making
-packs*). AS054715 comes from a small source recording, so it has fewer clips and repeats sooner than the other three.
+packs*). AS054715 and AS076583 come from small source recordings, so they have fewer clips and repeat sooner than the others.
+
+### Race voices
+
+With **Race voices** on (the default), your character's race picks the voice and shapes it. Each race leans on one of the
+bundled speakers and adds a little of its own: Orcs get a bigger, rougher throat, Khajiit a breathy purr and a slower drawl,
+Argonians a hiss of breath, Altmer a brighter, more measured voice, Bosmer a lighter, quicker one, Dunmer an ashen rasp.
+Nords and Imperials use the default voices, and so do modded races (*Other races*). Every race's pack and shaping can be
+changed in the menu's **Races** tab or in the `[Race.*]` sections of the INI. Vampire versions of a race count as that race.
 
 Zip it and install it with MO2 like any other mod. Load order doesn't matter
 because there's no plugin file.
@@ -64,17 +76,21 @@ The settings, all of them also in `SilentProtagonistVoice.ini`:
 |---|---|
 | NPC waits for my character | On (default): your line plays first and the NPC answers after it. Off: the hum plays over the NPC's reply. |
 | Click to skip | Clicking while your character hums skips straight to the NPC. |
-| Male / Female character | The pack to use for each sex. |
-| Mode | **Auto**: short lines play one whole clip, longer lines babble. **Babble**: always chain syllables. **Phrase**: always play whole clips. |
+| Race voices | On: the race picks the pack and shapes it (Races tab). Off: everyone uses the default voices. |
+| Default male / female voice | The pack for each sex when race voices are off, and for races without a pack of their own. |
+| Mode | **Vocalize** (default): one whole sound per sentence, played to the end, with a pause between sentences. **Auto**: short lines play one whole clip, longer lines babble. **Babble**: always chain syllables. **Phrase**: always play whole clips. |
+| Vocalize: sounds per line, pause, lead-in from punctuation | How many sentences get their own sound (the rest fold into the last), the gap between them, and whether "?!" opens the line with a puzzled sound. Questions rise, "!" gets more energy, "..." trails off; the reply's mood shapes every sound. |
 | Pitch, Pitch variation, Intonation | Pitch shaping. Intonation makes questions rise, statements fall and "..." trail off. |
-| Babble: syllables per blip, speed, max blips, comma pause, overlap | The rhythm of babble mode. |
+| Babble: syllables per blip, speed, max blips, comma pause, overlap, blend, hum | The rhythm of babble mode. **Blend** lets syllables ring into each other. **Hum** (off by default) joins them with a soft continuous hum, evens out the peaks, and makes a phrase follow one smooth pitch line with the vowel colour gliding between syllables (both *Processed* playback). |
 | Phrase: short / medium limits | The syllable counts that pick the short, medium or long folder. |
 | Lip sync | Mouth gain, jaw opening, vowel shapes (each syllable gets a different mouth shape), and brows that lift on questions and exclamations. |
-| **Voice character** | **Throat**: the size of the vocal tract; it moves the resonances without moving the pitch (bigger/deeper ↔ smaller/younger). **Breath**: clear → husky → whisper. **Brightness**: muffled ↔ crisp. **Expression**: monotone ↔ theatrical intonation and pitch glides. Throat, Breath and Brightness need *Processed* playback. |
+| **Voice character** | **Throat**: the size of the vocal tract; it moves the resonances without moving the pitch (bigger/deeper ↔ smaller/younger). **Breath**: clear → husky → whisper. **Brightness**: muffled ↔ crisp. **Expression**: monotone ↔ theatrical intonation and pitch glides. **Breaths**: a soft breath in before longer lines and between sentences. **Room**: a little of the space around you, so the voice isn't pasted dry on top of the game. **Blur**: a soft-focus blur over the whole line, for a fuzzy, murmured sameness. Throat, Breath, Brightness, Breaths, Room and Blur need *Processed* playback. |
 | **Emotion** | Source (tags only, or tags plus the NPC's reply mood), intensity, the threshold below which a reply counts as neutral, emotional reactions (short lines become one reaction sound, longer ones open with one), and facial expression. |
 
-The **Try it** box at the top plays a line *right now*, with the menu open. **Preview mood** forces a mood, so you can hear the
-sliders and moods without leaving the menu. **Speak in game** plays the line with the mouth moving once you close the menu.
+The menu is split into tabs (Voice, Races, Character, Emotion, Timing, Lip sync, Advanced). The line at the top shows who is
+speaking and with which pack. The **Try it** box under it plays a line *right now*, with the menu open: **Mood** forces a mood,
+and **Speak as** lets you hear any race and sex without changing your character. **Speak in game** plays the line with the
+mouth moving once you close the menu, in your own character's voice.
 
 Text in `(parentheses)`, `[brackets]`, `<angle brackets>` and `*asterisks*` is
 ignored, so "(Persuade) Surely you can…" only voices the sentence, and lines
@@ -114,7 +130,7 @@ don't work for packs.
 [Pack]
 Description=Gravelly old soldier
 Sex=male              ; any / male / female, only used if the chosen pack is missing
-Mode=babble           ; force a mode for this pack (auto / babble / phrase)
+Mode=babble           ; force a mode for this pack (auto / babble / phrase / vocalize)
 BasePitch=1.0         ; multiplies the user's Pitch slider
 PitchVariation=0.05   ; overrides the user's slider for this pack
 Speed=1.1

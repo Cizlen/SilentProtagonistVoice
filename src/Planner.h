@@ -22,6 +22,8 @@ namespace Planner
 		bool                       reaction = false; // an emotion clip rather than speech
 		float                      stretch = 1.0f;   // longer without changing pitch (processed playback, babble blend)
 		float                      soften = 0.0f;    // 0..1 rounded onset/release (processed playback, babble blend)
+		int                        phrase = -1;      // babble syllables of one phrase share a number (the hum joins them)
+		bool                       keepFormants = false;  // processed playback: pitch/length via PSOLA so the voice's resonances stay put
 
 		[[nodiscard]] float AvgPitch() const { return 0.5f * (pitch + pitchEnd); }
 		[[nodiscard]] float Length() const { return wav ? wav->duration * stretch / AvgPitch() : 0.0f; }
@@ -29,9 +31,21 @@ namespace Planner
 		[[nodiscard]] float FileTime(float a_sinceStart) const { return a_sinceStart * AvgPitch() / stretch; }
 	};
 
+	// a soft breath in, drawn by processed playback (no file: it's made at runtime)
+	struct Breath
+	{
+		float start = 0.0f;
+		float length = 0.3f;
+		float level = 0.0f;  // linear, relative to the clips' volume
+	};
+
 	struct Plan
 	{
 		std::vector<PlannedClip> clips;
+		std::vector<Breath>      breaths;  // processed playback only
+		float                    room = 0.0f;  // 0..1 small-room ambience (processed playback only)
+		float                    hum = 0.0f;   // 0..1 hum between syllables + evened peaks (processed playback only)
+		float                    blur = 0.0f;  // 0..1 spectral blur over the whole line (processed playback only)
 		float                    length = 0.0f;
 		Text::Tone               tone = Text::Tone::kStatement;
 		Emotion::Mood            mood;

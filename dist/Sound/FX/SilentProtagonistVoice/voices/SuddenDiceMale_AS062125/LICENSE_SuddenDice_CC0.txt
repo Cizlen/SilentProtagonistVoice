@@ -1,0 +1,130 @@
+Pack downloaded from Freesound
+----------------------------------------
+
+"AS062125"
+
+This Pack of sounds contains sounds by the following user:
+ - SuddenDice ( https://freesound.org/people/SuddenDice/ )
+
+You can find this pack online at: https://freesound.org/people/SuddenDice/packs/34324/
+
+
+Licenses in this Pack (see below for individual sound licenses)
+---------------------------------------------------------------
+
+Creative Commons 0: http://creativecommons.org/publicdomain/zero/1.0/
+
+
+Sounds in this Pack
+-------------------
+
+  * 622379__suddendice__as062125-surprise.flac.flac
+    * url: https://freesound.org/s/622379/
+    * license: Creative Commons 0
+  * 622378__suddendice__as062125-yeah.flac.flac
+    * url: https://freesound.org/s/622378/
+    * license: Creative Commons 0
+  * 622377__suddendice__as062125-short-physical-exortion.flac.flac
+    * url: https://freesound.org/s/622377/
+    * license: Creative Commons 0
+  * 622376__suddendice__as062125-sudden-realization.flac.flac
+    * url: https://freesound.org/s/622376/
+    * license: Creative Commons 0
+  * 622375__suddendice__as062125-scepticism.flac.flac
+    * url: https://freesound.org/s/622375/
+    * license: Creative Commons 0
+  * 622374__suddendice__as062125-shame.flac.flac
+    * url: https://freesound.org/s/622374/
+    * license: Creative Commons 0
+  * 622373__suddendice__as062125-friendship.flac.flac
+    * url: https://freesound.org/s/622373/
+    * license: Creative Commons 0
+  * 622372__suddendice__as062125-grief.flac.flac
+    * url: https://freesound.org/s/622372/
+    * license: Creative Commons 0
+  * 622371__suddendice__as062125-empathetic-pain.flac.flac
+    * url: https://freesound.org/s/622371/
+    * license: Creative Commons 0
+  * 622370__suddendice__as062125-excitement.flac.flac
+    * url: https://freesound.org/s/622370/
+    * license: Creative Commons 0
+  * 622369__suddendice__as062125-fear.flac.flac
+    * url: https://freesound.org/s/622369/
+    * license: Creative Commons 0
+  * 622368__suddendice__as062125-feat-of-physical-endurance.flac.flac
+    * url: https://freesound.org/s/622368/
+    * license: Creative Commons 0
+  * 622367__suddendice__as062125-calmness.flac.flac
+    * url: https://freesound.org/s/622367/
+    * license: Creative Commons 0
+  * 622366__suddendice__as062125-confusion.flac.flac
+    * url: https://freesound.org/s/622366/
+    * license: Creative Commons 0
+  * 622365__suddendice__as062125-craving.flac.flac
+    * url: https://freesound.org/s/622365/
+    * license: Creative Commons 0
+  * 622364__suddendice__as062125-disdain.flac.flac
+    * url: https://freesound.org/s/622364/
+    * license: Creative Commons 0
+  * 622362__suddendice__as062125-negation.flac.flac
+    * url: https://freesound.org/s/622362/
+    * license: Creative Commons 0
+  * 622361__suddendice__as062125-low-spirits.flac.flac
+    * url: https://freesound.org/s/622361/
+    * license: Creative Commons 0
+  * 622360__suddendice__as062125-pity.flac.flac
+    * url: https://freesound.org/s/622360/
+    * license: Creative Commons 0
+  * 622359__suddendice__as062125-pain.flac.flac
+    * url: https://freesound.org/s/622359/
+    * license: Creative Commons 0
+  * 622358__suddendice__as062125-indignation.flac.flac
+    * url: https://freesound.org/s/622358/
+    * license: Creative Commons 0
+  * 622357__suddendice__as062125-hatred.flac.flac
+    * url: https://freesound.org/s/622357/
+    * license: Creative Commons 0
+  * 622356__suddendice__as062125-long-physical-exortion.flac.flac
+    * url: https://freesound.org/s/622356/
+    * license: Creative Commons 0
+  * 622355__suddendice__as062125-interest.flac.flac
+    * url: https://freesound.org/s/622355/
+    * license: Creative Commons 0
+  * 622354__suddendice__as062125-satisfaction.flac.flac
+    * url: https://freesound.org/s/622354/
+    * license: Creative Commons 0
+  * 622353__suddendice__as062125-relief.flac.flac
+    * url: https://freesound.org/s/622353/
+    * license: Creative Commons 0
+  * 622352__suddendice__as062125-boo.flac.flac
+    * url: https://freesound.org/s/622352/
+    * license: Creative Commons 0
+  * 622351__suddendice__as062125-boredom.flac.flac
+    * url: https://freesound.org/s/622351/
+    * license: Creative Commons 0
+  * 622350__suddendice__as062125-anger.flac.flac
+    * url: https://freesound.org/s/622350/
+    * license: Creative Commons 0
+  * 622349__suddendice__as062125-anxiety.flac.flac
+    * url: https://freesound.org/s/622349/
+    * license: Creative Commons 0
+  * 622348__suddendice__as062125-awe.flac.flac
+    * url: https://freesound.org/s/622348/
+    * license: Creative Commons 0
+  * 622347__suddendice__as062125-awkwardness.flac.flac
+    * url: https://freesound.org/s/622347/
+    * license: Creative Commons 0
+  * 622346__suddendice__as062125-adoration.flac.flac
+    * url: https://freesound.org/s/622346/
+    * license: Creative Commons 0
+  * 622345__suddendice__as062125-aesthetic-appreciation.flac.flac
+    * url: https://freesound.org/s/622345/
+    * license: Creative Commons 0
+  * 622344__suddendice__as062125-affirmation.flac.flac
+    * url: https://freesound.org/s/622344/
+    * license: Creative Commons 0
+  * 622343__suddendice__as062125-amusement.flac.flac
+    * url: https://freesound.org/s/622343/
+    * license: Creative Commons 0
+
+

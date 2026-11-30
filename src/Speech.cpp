@@ -31,11 +31,14 @@ namespace Speech
 			DoneCallback  onDone;
 		};
 
-		// buffers for processed playback, filled on a worker thread
+		constexpr std::uint32_t kMixRate = 44100;
+
+		// processed playback renders the whole line (syllables, hum, breaths, room)
+		// into one buffer on a worker thread and plays it as one voice
 		struct RenderJob
 		{
-			std::vector<Render::Buffer> buffers;
-			std::atomic<bool>           done{ false };
+			Render::Buffer    mix;
+			std::atomic<bool> done{ false };
 		};
 
 		struct Voice  // one playing clip
@@ -59,6 +62,8 @@ namespace Speech
 			Playback                   playback = Playback::kEngine;
 			bool                       claimedMouth = false;
 			std::shared_ptr<RenderJob> job;
+			XAudioOut::Id              mixId = 0;
+			bool                       mixStarted = false;
 		};
 
 		// --- shared with other threads ---
@@ -296,8 +301,15 @@ namespace Speech
 			if (!g_active) {
 				return;
 			}
-			for (auto& v : g_active->voices) {
-				StopVoice(v, g_active->playback);
+			// a line that ran its course keeps its processed ring-out (blend, hum, room);
+			// one that's cut off stops at once
+			if (a_cancelled || g_active->playback != Playback::kProcessed) {
+				for (auto& v : g_active->voices) {
+					StopVoice(v, g_active->playback);
+				}
+				if (g_active->mixId) {
+					XAudioOut::Stop(g_active->mixId, 0.06f);
+				}
 			}
 			if (g_active->claimedMouth) {
 				if (const auto& au = AudioUtilBridge::Get(); au.CanClaim()) {
@@ -347,7 +359,10 @@ namespace Speech
 				active.plan.length = std::min(length, a_cfg.maxLineSeconds);
 			}
 			if (active.playback != Playback::kProcessed) {
-				// the engine and AudioUtil play the files as they are: no babble blend
+				// the engine and AudioUtil play the files as they are: no babble blend,
+				// breaths or room
+				active.plan.breaths.clear();
+				active.plan.room = 0.0f;
 				float length = 0.0f;
 				for (auto& c : active.plan.clips) {
 					c.stretch = 1.0f;
@@ -373,12 +388,9 @@ namespace Speech
 			if (active.playback == Playback::kProcessed) {
 				// render on a worker; the line starts as soon as it's ready (a few ms)
 				auto job = std::make_shared<RenderJob>();
-				job->buffers.resize(active.plan.clips.size());
 				active.job = job;
-				std::thread([job, clips = active.plan.clips, character = active.plan.character]() {
-					for (std::size_t i = 0; i < clips.size(); ++i) {
-						job->buffers[i] = Render::Clip(clips[i], character);
-					}
+				std::thread([job, plan = active.plan]() {
+					job->mix = std::make_shared<const std::vector<float>>(Render::Mix(plan, kMixRate));
 					job->done = true;
 				}).detach();
 			}
@@ -566,12 +578,18 @@ namespace Speech
 				int   vowel = -1;
 				float vowelLevel = 0.0f;
 
+				const bool oneMix = a.playback == Playback::kProcessed && a.job && a.job->mix;
+				if (oneMix && !a.mixStarted) {
+					a.mixStarted = true;
+					a.mixId = XAudioOut::Play(a.job->mix, kMixRate, std::clamp(volumeScale, 0.0f, 1.0f));
+				}
+
 				for (std::size_t i = 0; i < a.voices.size(); ++i) {
 					auto& v = a.voices[i];
 					if (!v.started && a.elapsed >= v.clip.start) {
 						v.started = true;
-						const Render::Buffer buffer = a.job ? a.job->buffers[i] : nullptr;
-						if (!StartVoice(v, a.playback, volumeScale, buffer)) {
+						// with one mixed buffer the clips only drive the mouth
+						if (!oneMix && !StartVoice(v, a.playback, volumeScale, nullptr)) {
 							v.stopped = true;
 						}
 					}

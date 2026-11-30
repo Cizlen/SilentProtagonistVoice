@@ -13,10 +13,20 @@ namespace Text
 		kTrailing  // "..." - fades out
 	};
 
+	struct Word
+	{
+		int  syllables = 1;
+		bool content = true;  // carries meaning (gets the stress) rather than "the", "of", "you"...
+	};
+
 	struct Segment
 	{
-		int  syllables = 0;
-		bool hardStop = false;  // ended with . ! ? (longer pause) rather than , ; :
+		int               syllables = 0;
+		bool              hardStop = false;  // ended with . ! ? (longer pause) rather than , ; :
+		bool              question = false;  // how a sentence ends: "?", "!", "..." (may combine: "?!")
+		bool              exclaim = false;
+		bool              trailing = false;
+		std::vector<Word> words;
 	};
 
 	struct Line

@@ -22,6 +22,8 @@ NEUTRAL_FOLDERS = ("short", "medium", "long", "question")
 EMOTION_FOLDERS = ("exclaim", "anger", "disgust", "fear", "sad", "happy", "surprise", "puzzled")
 # emotional sources that may top up babble when a speaker has too few calm syllables
 MILD_SOURCES = ("happy", "puzzled", "surprise")
+LENGTH_FOLDERS = ("short", "medium", "long")
+WHOLE_TARGET = 16  # whole everyday sounds a speaker should have for vocalize mode
 
 # robust spread floors, so a very consistent speaker doesn't get every clip rejected
 FLOOR = {"f0": 1.2, "level": 2.5, "bright": 0.22, "flat": 0.035, "voiced": 0.08}
@@ -253,6 +255,32 @@ def run(buckets, syllables, sr, f0_track, frame, max_syllables=40, log=print):
                 "; ".join(sorted({d[0].split(' (')[0] for d in dropped})))
         else:
             log(f"  {k:9s} kept {len(kept):2d}/{len(items):2d}")
+
+    # whole everyday sounds (vocalize / phrase modes): a thin speaker borrows the
+    # calmest of its mild takes (a soft "hm!", an interested "oh"), held to the same
+    # baseline as the everyday folders. Moved out of a well-stocked emotion folder,
+    # copied from a small one.
+    have = sum(len(out.get(k, [])) for k in LENGTH_FOLDERS)
+    if have < WHOLE_TARGET:
+        cands = []
+        for k in MILD_SOURCES:
+            items = feats.get(k, [])
+            kept, _ = _filter(items, base, base_scale, base, keys, 2.2, 0, True, 6.0)
+            in_out = {id(c) for c in out.get(k, [])}
+            cands += [(_score(f, base, base_scale, keys)[0], k, c, f) for c, f in kept if id(c) in in_out]
+        cands.sort(key=lambda t: t[0])
+        moved = {}
+        for _, k, c, f in cands[: WHOLE_TARGET - have]:
+            dur = len(c) / sr
+            dest = "short" if dur < 0.7 else "medium" if dur < 1.8 else "long"
+            y = _repitch(c, -0.7 * np.clip(f["f0"] - base["f0"], -2.8, 2.8)) if not np.isnan(f["f0"]) else c
+            out.setdefault(dest, []).append(y)
+            if len(out[k]) > 6:
+                out[k] = [o for o in out[k] if o is not c]
+            moved[k] = moved.get(k, 0) + 1
+        if moved:
+            log("  everyday  topped up from mild takes: " + ", ".join(f"{n} {k}" for k, n in moved.items()) +
+                f" ({have} -> {sum(len(out.get(k, [])) for k in LENGTH_FOLDERS)})")
 
     # babble: calm sources only, tight; mild emotions top up a short supply
     def pick(source_ok, limit, keep_min=0):

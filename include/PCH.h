@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
+#include <unordered_set>
 #include <fstream>
 #include <functional>
 #include <memory>
