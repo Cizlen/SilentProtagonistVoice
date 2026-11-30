@@ -396,6 +396,15 @@ These are the parts that can only be confirmed in the game:
 
 ---
 
+## Optional: SPV for SkyrimNet
+
+The [`SkyrimNet/`](SkyrimNet/README.md) folder is an optional, separate SKSE plugin for people running
+[SkyrimNet](https://github.com/MinLL/SkyrimNet-GamePlugin) with a local model. It gives every SkyrimNet NPC a wordless,
+emotion-aware SPV voice instead of AI text-to-speech: SkyrimNet's OpenAI-compatible TTS talks to a small server the
+plugin runs on `127.0.0.1:7860`. It uses the voice packs installed with this mod, and your character's typed lines use
+the pack you picked here. You don't need it for the base mod. Setup, settings and building are in its own README
+(build it from that folder with xmake, as in section 8).
+
 ## License and credits
 
 Silent Protagonist Voice is free software under the **GNU General Public License v3.0** ([LICENSE](LICENSE)): use it,

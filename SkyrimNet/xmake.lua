@@ -1,9 +1,9 @@
 set_xmakever("3.0.0")
 
--- CommonLibSSE-NG: this project's own submodule if present, otherwise the copy
--- already checked out in ../SilentProtagonistVoice or ../SpellBlockHit.
+-- CommonLibSSE-NG: this project's own submodule if present, otherwise the parent repo's (this folder lives
+-- in SilentProtagonistVoice/SkyrimNet), or the copy checked out next door in ../SilentProtagonistVoice or ../SpellBlockHit.
 local clib = "lib/commonlibsse-ng"
-for _, candidate in ipairs({ "lib/commonlibsse-ng", "../SilentProtagonistVoice/lib/commonlibsse-ng", "../SpellBlockHit/lib/commonlibsse-ng" }) do
+for _, candidate in ipairs({ "lib/commonlibsse-ng", "../lib/commonlibsse-ng", "../SilentProtagonistVoice/lib/commonlibsse-ng", "../SpellBlockHit/lib/commonlibsse-ng" }) do
     if os.isfile(path.join(os.scriptdir(), candidate, "xmake.lua")) then
         clib = candidate
         break
@@ -14,7 +14,7 @@ set_config("skyrim_vr", false)
 includes(clib)
 
 set_project("SPVSkyrimNet")
-set_version("0.2.1")
+set_version("0.3.0")
 set_license("GPL-3.0")
 set_languages("c++23")
 set_warnings("allextra")

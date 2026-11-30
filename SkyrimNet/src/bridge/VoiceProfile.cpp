@@ -370,6 +370,7 @@ namespace VoiceProfile
 		{
 			std::string voice;  // CleanHint form, empty = unknown
 			std::string packMale, packFemale;
+			int         spvMode = -1;  // 0.3.0: SilentProtagonistVoice.ini's [Voice] iMode (your Babble/Vocalize choice), -1 = not found
 		};
 
 		std::string ReadPlayerVoiceId()
@@ -395,17 +396,17 @@ namespace VoiceProfile
 			p.voice = CleanHint(bridge.playerVoice.empty() ? ReadPlayerVoiceId() : bridge.playerVoice);
 			p.packMale = bridge.playerPackMale;
 			p.packFemale = bridge.playerPackFemale;
-			if (p.packMale.empty() || p.packFemale.empty()) {
-				CSimpleIniA ini;
-				ini.SetUnicode();
-				if (ini.LoadFile((std::filesystem::path("Data") / "SKSE" / "Plugins" / "SilentProtagonistVoice.ini").string().c_str()) >= 0) {
-					if (p.packMale.empty()) {
-						p.packMale = ini.GetValue("Voice", "sPackMale", "");
-					}
-					if (p.packFemale.empty()) {
-						p.packFemale = ini.GetValue("Voice", "sPackFemale", "");
-					}
+			CSimpleIniA ini;
+			ini.SetUnicode();
+			if (ini.LoadFile((std::filesystem::path("Data") / "SKSE" / "Plugins" / "SilentProtagonistVoice.ini").string().c_str()) >= 0) {
+				if (p.packMale.empty()) {
+					p.packMale = ini.GetValue("Voice", "sPackMale", "");
 				}
+				if (p.packFemale.empty()) {
+					p.packFemale = ini.GetValue("Voice", "sPackFemale", "");
+				}
+				const long mode = ini.GetLongValue("Voice", "iMode", -1);
+				p.spvMode = mode >= 0 && mode <= 3 ? static_cast<int>(mode) : -1;
 			}
 			return p;
 		}
@@ -434,6 +435,11 @@ namespace VoiceProfile
 
 		// SPV's player-only behaviour does not apply to a server
 		c.playback = Settings::Playback::kProcessed;
+		// 0.3.0: the mode you chose in SilentProtagonistVoice (Babble, Vocalize...) applies to SkyrimNet's NPCs too, unless
+		// SPVSkyrimNet.ini's [NPC] bOwnMode is on (then its own [Voice] iMode). Re-read every 5 s, so menu changes follow.
+		if (const int m = CurrentPlayer().spvMode; m >= 0 && !bridge.ownMode) {
+			c.mode = static_cast<Settings::Mode>(m);
+		}
 		c.maxLineSeconds = bridge.maxLineSeconds;
 		c.emotionSource = Settings::EmotionSource::kTagsAndReply;
 

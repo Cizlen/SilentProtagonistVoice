@@ -1,7 +1,7 @@
 # SPV for SkyrimNet
 
 Gives every SkyrimNet NPC a wordless, emotion-aware "babble" voice built with the
-[Silent Protagonist Voice](../SilentProtagonistVoice) engine, in place of AI
+[Silent Protagonist Voice](../README.md) engine, in place of AI
 text-to-speech. Subtitles stay on screen; the NPC hums and murmurs each sentence in a
 voice that fits their own Skyrim voice.
 
@@ -62,6 +62,12 @@ registration and sentence is one line (voice, pack, settings, mood, render time)
 `SKSE\Plugins\SPVSkyrimNet.ini`: `[Server]` and `[NPC]` belong to the bridge; the
 other sections are SPV's own keys (`[Voice]`, `[Character]`, `[Emotion]`, `[Babble]`,
 `[Vocalize]`...), applied to every NPC before their personal offsets.
+
+**Babble or Vocalize:** NPCs use the playback mode you picked in SilentProtagonistVoice (its menu, or
+`SilentProtagonistVoice.ini` `[Voice] iMode`), read again every few seconds, so changing it there changes SkyrimNet's
+NPCs too. To give NPCs a different mode from your character, set `[NPC] bOwnMode = true` here and pick it with this
+file's `[Voice] iMode` (0 auto, 1 babble, 2 phrase, 3 vocalize). That is also what's used if SilentProtagonistVoice.ini
+can't be found.
 
 ## Building
 
